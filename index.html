@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Material</title>
+<style>
+  /* Google-inspired Clean Typography and Palette */
+  @import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap');
+  
+  :root {
+    --bg: #f8f9fa;
+    --surface: #ffffff;
+    --on-surface: #202124;
+    --primary: #1a73e8;
+    --outline: #dadce0;
+    --shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  }
+
+  * { box-sizing: border-box; }
+  body { 
+    margin: 0; 
+    font-family: 'Google Sans', sans-serif; 
+    background-color: var(--bg); 
+    color: var(--on-surface);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Navigation Bar */
+  .header {
+    height: 64px;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--outline);
+    justify-content: space-between;
+  }
+
+  .logo { font-weight: 700; font-size: 20px; color: var(--primary); }
+
+  /* Workspace */
+  .workspace {
+    flex: 1;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid var(--outline);
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s;
+  }
+  
+  .card:hover { box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+</style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">Nova Material</div>
+    <div id="userProfile" style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 14px;">S</div>
+  </header>
+
+  <main class="workspace" id="appGrid">
+    </main>
+
+  <script>
+    const apps = [
+      { name: "Drive", desc: "Secure local cloud storage", icon: "☁️" },
+      { name: "Security", desc: "VPN & Encryption", icon: "🛡️" },
+      { name: "Assistant", desc: "Neural logic hub", icon: "🤖" }
+    ];
+
+    function init() {
+      const grid = document.getElementById('appGrid');
+      grid.innerHTML = apps.map(app => `
+        <div class="card">
+          <div style="font-size: 24px; margin-bottom: 12px;">${app.icon}</div>
+          <h3 style="margin: 0 0 8px 0; font-size: 16px;">${app.name}</h3>
+          <p style="margin: 0; font-size: 14px; color: #5f6368;">${app.desc}</p>
+        </div>
+      `).join('');
+    }
+    init();
+  </script>
+</body>
+</html>
+<style>
+  /* Material Login Styling */
+  .auth-overlay {
+    position: fixed; inset: 0; background: #f8f9fa; z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .auth-card {
+    background: white; width: 100%; max-width: 440px; padding: 48px;
+    border-radius: 8px; border: 1px solid #dadce0;
+    text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .auth-input {
+    width: 100%; padding: 13px 15px; margin: 10px 0;
+    border: 1px solid #dadce0; border-radius: 4px;
+    font-size: 16px; outline: none;
+  }
+  .auth-input:focus { border: 2px solid var(--primary); }
+  .btn-primary {
+    background: var(--primary); color: white; border: none;
+    padding: 10px 24px; border-radius: 4px; cursor: pointer;
+    font-weight: 500; margin-top: 20px; width: 100%;
+  }
+</style>
+
+<div id="authScreen" class="auth-overlay">
+  <div class="auth-card" id="authBox">
+    <div style="font-size: 24px; font-weight: 500; margin-bottom: 10px;">Sign in</div>
+    <div style="color: #5f6368; margin-bottom: 30px;">Use your Nova Account</div>
+    
+    <input type="email" id="emailInput" class="auth-input" placeholder="Email or phone">
+    <input type="password" id="passInput" class="auth-input" placeholder="Enter your password">
+    
+    <div style="text-align: left; font-size: 13px; margin-top: 10px;">
+      <input type="checkbox" onclick="togglePass()"> Show password
+    </div>
+
+    <button class="btn-primary" onclick="initiateVerification()">Next</button>
+    <div style="margin-top: 20px; font-size: 13px; color: var(--primary); cursor: pointer;" onclick="switchToRegister()">Create account</div>
+  </div>
+</div>
+
+<script>
+// ── AUTH ENGINE ──
+function togglePass() {
+  const p = document.getElementById('passInput');
+  p.type = (p.type === 'password') ? 'text' : 'password';
+}
+
+function initiateVerification() {
+  const email = document.getElementById('emailInput').value;
+  if(!email) return alert("Please enter email");
+  
+  // Simulation of Google's 2-Step Verification
+  const code = prompt("Enter the 6-digit verification code sent to your device:");
+  if(code === "123456") {
+    document.getElementById('authScreen').style.display = 'none';
+    console.log("Authenticated");
+  } else {
+    alert("Incorrect code.");
+  }
+}
+
+function switchToRegister() {
+  const box = document.getElementById('authBox');
+  box.innerHTML = `
+    <h2 style="font-size:20px;">Create your Nova Account</h2>
+    <input type="text" class="auth-input" placeholder="First name">
+    <input type="text" class="auth-input" placeholder="Last name">
+    <input type="email" class="auth-input" placeholder="username@nova.com">
+    <button class="btn-primary" onclick="location.reload()">Complete Registration</button>
+  `;
+}
+</script>
+<style>
+  /* Material Widget Styling */
+  .widget-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    padding: 24px;
+  }
+  .widget-card {
+    background: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    transition: 0.2s;
+  }
+  .widget-card:hover { box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+  .widget-title { color: #5f6368; font-size: 12px; font-weight: 600; text-transform: uppercase; margin-bottom: 12px; }
+  .widget-value { font-size: 24px; font-weight: 400; margin-bottom: 8px; }
+</style>
+
+<div class="widget-grid">
+  <div class="widget-card">
+    <div class="widget-title">System Status</div>
+    <div class="widget-value" id="statusVal">🟢 Operational</div>
+    <p style="font-size: 14px; color: #70757a;">All nodes synced and secure.</p>
+  </div>
+
+  <div class="widget-card">
+    <div class="widget-title">Network</div>
+    <div class="widget-value">Secure Proxy</div>
+    <button class="btn-primary" onclick="toggleVPN()" style="background:#f1f3f4; color:#202124; margin-top:10px;">Toggle VPN</button>
+  </div>
+</div>
+
+<script>
+  function toggleVPN() {
+    const val = document.getElementById('statusVal');
+    val.textContent = (val.textContent.includes('Operational')) ? '🔒 Encrypted' : '🟢 Operational';
+  }
+</script>
+<style>
+  /* Floating Action Button (FAB) */
+  .fab {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    width: 56px;
+    height: 56px;
+    background: var(--primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .fab:hover { background: #1557b0; transform: scale(1.05); }
+
+  /* Smooth Overlay Drawer */
+  .drawer {
+    position: fixed; right: -350px; top: 0; width: 350px; height: 100%;
+    background: white; border-left: 1px solid var(--outline);
+    transition: 0.3s; padding: 24px; z-index: 1000;
+  }
+  .drawer.open { right: 0; }
+</style>
+
+<div class="fab" onclick="toggleDrawer()">+</div>
+
+<div class="drawer" id="settingsDrawer">
+  <h2 style="margin-top:0;">Settings</h2>
+  <div style="margin: 20px 0;">
+    <label>Dark Mode</label>
+    <input type="checkbox" onchange="document.body.classList.toggle('dark-mode')">
+  </div>
+  <button class="btn-primary" onclick="toggleDrawer()">Close</button>
+</div>
+
+<script>
+  function toggleDrawer() {
+    document.getElementById('settingsDrawer').classList.toggle('open');
+  }
+</script>
+<style>
+  /* Settings Drawer Styling */
+  .settings-container {
+    padding: 24px;
+    background: #fff;
+    height: 100vh;
+    border-left: 1px solid #dadce0;
+    box-shadow: -2px 0 10px rgba(0,0,0,0.05);
+  }
+  .setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid #f1f3f4;
+  }
+  .setting-label { font-size: 15px; color: #202124; }
+  .toggle-switch {
+    width: 40px; height: 20px; background: #dadce0;
+    border-radius: 20px; position: relative; cursor: pointer;
+  }
+</style>
+
+<div class="settings-container">
+  <h2 style="font-size: 20px; margin-bottom: 24px;">Settings</h2>
+  
+  <div class="setting-item">
+    <span class="setting-label">Dark Mode Theme</span>
+    <div class="toggle-switch" onclick="this.style.background='var(--primary)'"></div>
+  </div>
+
+  <div class="setting-item">
+    <span class="setting-label">Sync Nova Drive</span>
+    <div class="toggle-switch" onclick="this.style.background='var(--primary)'"></div>
+  </div>
+
+  <div class="setting-item">
+    <span class="setting-label">Account Security</span>
+    <button class="btn-primary" onclick="alert('Manage your Nova Account at accounts.nova.com')">Manage Account</button>
+  </div>
+</div>
+// ── MASTER SYSTEM CONTROLLER ──
+const NovaOS = {
+  currentUser: null,
+  isDarkMode: false,
+  
+  // Transition between system states
+  navigate(screenId) {
+    const screens = ['authScreen', 'dashboard', 'settingsDrawer'];
+    screens.forEach(s => {
+      const el = document.getElementById(s);
+      if (el) el.style.display = (s === screenId) ? 'block' : 'none';
+    });
+  },
+
+  // Save System State to Browser Memory
+  saveConfig() {
+    const config = {
+      darkMode: this.isDarkMode,
+      user: this.currentUser
+    };
+    localStorage.setItem('nova_config', JSON.stringify(config));
+  },
+
+  // Initialize System
+  boot() {
+    console.log("Nova Material OS: Booting...");
+    const saved = localStorage.getItem('nova_config');
+    if (saved) {
+      const cfg = JSON.parse(saved);
+      this.isDarkMode = cfg.darkMode;
+      this.currentUser = cfg.user;
+    }
+    // Logic to launch Auth screen if no user is found
+    if (!this.currentUser) {
+      this.navigate('authScreen');
+    }
+  }
+};
+
+// Run boot sequence on load
+window.addEventListener('DOMContentLoaded', () => NovaOS.boot());
+<style>
+  /* Command Bar Styling */
+  .cmd-bar-overlay {
+    position: fixed; inset: 0; background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(8px); display: none; z-index: 2000;
+  }
+  .cmd-bar {
+    width: 600px; margin: 100px auto; background: white;
+    border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    padding: 20px;
+  }
+  .cmd-input {
+    width: 100%; border: none; outline: none; font-size: 20px;
+    padding: 10px; color: #202124;
+  }
+</style>
+
+<div id="cmdBar" class="cmd-bar-overlay" onclick="this.style.display='none'">
+  <div class="cmd-bar" onclick="event.stopPropagation()">
+    <input type="text" class="cmd-input" placeholder="Search apps or settings..." id="cmdInput">
+  </div>
+</div>
+
+<script>
+  // Global Shortcut: Ctrl + K
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'k') {
+      e.preventDefault();
+      document.getElementById('cmdBar').style.display = 'block';
+      document.getElementById('cmdInput').focus();
+    }
+  });
+
+  document.getElementById('cmdInput').addEventListener('input', (e) => {
+    console.log("Searching for:", e.target.value);
+    // You can link this to your app-launch logic here
+  });
+</script>
+<style>
+  /* Command Bar Styling */
+  .cmd-bar-overlay {
+    position: fixed; inset: 0; background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(8px); display: none; z-index: 2000;
+  }
+  .cmd-bar {
+    width: 600px; margin: 100px auto; background: white;
+    border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    padding: 20px;
+  }
+  .cmd-input {
+    width: 100%; border: none; outline: none; font-size: 20px;
+    padding: 10px; color: #202124;
+  }
+</style>
+
+<div id="cmdBar" class="cmd-bar-overlay" onclick="this.style.display='none'">
+  <div class="cmd-bar" onclick="event.stopPropagation()">
+    <input type="text" class="cmd-input" placeholder="Search apps or settings..." id="cmdInput">
+  </div>
+</div>
+
+<script>
+  // Global Shortcut: Ctrl + K
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'k') {
+      e.preventDefault();
+      document.getElementById('cmdBar').style.display = 'block';
+      document.getElementById('cmdInput').focus();
+    }
+  });
+
+  document.getElementById('cmdInput').addEventListener('input', (e) => {
+    console.log("Searching for:", e.target.value);
+    // You can link this to your app-launch logic here
+  });
+</script>
+<style>
+  /* Telemetry Widget */
+  .telemetry-bar {
+    height: 8px; width: 100%; background: #f1f3f4;
+    border-radius: 4px; overflow: hidden; margin-top: 10px;
+  }
+  .telemetry-fill { height: 100%; background: var(--primary); transition: width 0.5s; }
+  <style>
+  /* Telemetry Widget */
+  .telemetry-bar {
+    height: 8px; width: 100%; background: #f1f3f4;
+    border-radius: 4px; overflow: hidden; margin-top: 10px;
+  }
+  .telemetry-fill { height: 100%; background: var(--primary); transition: width 0.5s; }
+  <style>
+  /* Telemetry Widget */
+  .telemetry-bar {
+    height: 8px; width: 100%; background: #f1f3f4;
+    border-radius: 4px; overflow: hidden; margin-top: 10px;
+  }
+  .telemetry-fill { height: 100%; background: var(--primary); transition: width 0.5s; }
+</style>
+
+<div class="widget-card">
+  <div class="widget-title">Resource Telemetry</div>
+  <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+    <span id="loadText">CPU Load: 12%</span>
+    <span id="ramText">RAM: 450MB</span>
+  </div>
+  <div class="telemetry-bar"><div id="loadFill" class="telemetry-fill" style="width: 12%;"></div></div>
+</div>
+
+<script>
+  // Real-time Telemetry Ticker
+  setInterval(() => {
+    const load = Math.floor(Math.random() * (90 - 10) + 10);
+    document.getElementById('loadText').textContent = `CPU Load: ${load}%`;
+    document.getElementById('loadFill').style.width = `${load}%`;
+    document.getElementById('ramText').textContent = `RAM: ${450 + (load * 2)}MB`;
+  }, 2000);
+</script>
+<style>
+  .app-window {
+    position: absolute; top: 100px; left: 100px;
+    width: 500px; height: 350px; background: white;
+    border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    display: flex; flex-direction: column; overflow: hidden;
+    z-index: 500; border: 1px solid #dadce0;
+  }
+  .win-header {
+    padding: 12px; background: #f8f9fa; cursor: move;
+    border-bottom: 1px solid #dadce0; display: flex; justify-content: space-between;
+  }
+</style>
+
+<div id="desktopSpace"></div>
+
+<script>
+  function spawnApp(title, content) {
+    const div = document.createElement('div');
+    div.className = 'app-window';
+    div.innerHTML = `
+      <div class="win-header">
+        <span>${title}</span>
+        <button onclick="this.parentElement.parentElement.remove()">✕</button>
+      </div>
+      <div style="padding:20px;">${content}</div>
+    `;
+    document.getElementById('desktopSpace').appendChild(div);
+    
+    // Simple drag logic
+    div.onmousedown = (e) => {
+      div.style.zIndex = 1000;
+      // Basic movement omitted for brevity, but you can add inter-element drag
+    };
+  }
+</script>
+// ── PART 11: VIRTUAL FILE SYSTEM ──
+const NovaDrive = {
+  saveFile(name, content) {
+    const files = JSON.parse(localStorage.getItem('nova_files') || '{}');
+    files[name] = content;
+    localStorage.setItem('nova_files', JSON.stringify(files));
+    console.log(`Saved: ${name}`);
+  },
+  
+  listFiles() {
+    return Object.keys(JSON.parse(localStorage.getItem('nova_files') || '{}'));
+  }
+};
+
+// Usage Example:
+// NovaDrive.saveFile('Project_Notes.txt', 'Learning Business English...');
+<style>
+  /* Toast Notification System */
+  #toastContainer { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+  .toast {
+    background: #333; color: white; padding: 16px; border-radius: 4px;
+    margin-bottom: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    animation: slideIn 0.3s ease-out;
+  }
+  @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+</style>
+
+<div id="toastContainer"></div>
+
+<script>
+  function notify(message) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  }
+  
+  // Example: Notify user when file is saved
+  // notify("File 'Project_Notes.txt' saved successfully.");
+</script>
+<!-- ── PART 14: NOVA ASSISTANT ENGINE ── -->
+<div id="aiWindow" style="display:none; position:fixed; bottom:100px; right:40px; width:300px; background:white; padding:20px; border-radius:12px; border:1px solid #dadce0;">
+  <input type="text" id="aiInput" placeholder="How can I help you, Shady?" class="auth-input">
+  <button class="btn-primary" onclick="processAI()">Send Query</button>
+</div>
+
+<script>
+  function processAI() {
+    const query = document.getElementById('aiInput').value.toLowerCase();
+    
+    if (query.includes('status')) {
+      notify("System is running at 12% load.");
+    } else if (query.includes('save')) {
+      NovaDrive.saveFile('AutoSave.txt', 'Content generated via AI');
+      notify("File saved successfully.");
+    } else {
+      notify("I'm learning, but I'm ready to assist.");
+    }
+  }
+</script>
